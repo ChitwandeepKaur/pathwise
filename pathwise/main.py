@@ -1,8 +1,31 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
-app = FastAPI(title="Pathwise")
+from pathwise.db import create_db_engine, init_db
+from pathwise.progress import router as progress_router
 
 
-@app.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok"}
+def create_app(database_url: str = "sqlite:///pathwise.db") -> FastAPI:
+    @asynccontextmanager
+    async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+        engine = create_db_engine(database_url)
+        try:
+            init_db(engine)
+            application.state.db_engine = engine
+            yield
+        finally:
+            engine.dispose()
+
+    application = FastAPI(title="Pathwise", lifespan=lifespan)
+    application.include_router(progress_router)
+
+    @application.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    return application
+
+
+app = create_app()
