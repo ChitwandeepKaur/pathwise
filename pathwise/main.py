@@ -8,6 +8,7 @@ from pathwise.progress import router as progress_router
 from pathwise.recommendation_api import router as recommendation_router
 from pathwise.availability_api import router as availability_router
 from pathwise.scheduling_api import router as scheduling_router
+from pathwise.dashboard import router as dashboard_router
 
 def create_app(database_url: str = "sqlite:///pathwise.db") -> FastAPI:
     @asynccontextmanager
@@ -25,6 +26,7 @@ def create_app(database_url: str = "sqlite:///pathwise.db") -> FastAPI:
     application.include_router(recommendation_router)
     application.include_router(availability_router)
     application.include_router(scheduling_router)
+    application.include_router(dashboard_router)
 
     @application.get("/health")
     def health() -> dict[str, str]:

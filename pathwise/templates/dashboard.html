@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pathwise</title>
+  <style>
+    body {
+      margin: 0;
+      background: #f5f5f0;
+      color: #1b2924;
+      font: 1rem/1.5 Inter, system-ui, sans-serif;
+    }
+    main {
+      width: min(72rem, calc(100% - 2rem));
+      margin: 2rem auto;
+    }
+    h1 { font-size: 2.75rem; }
+    h1, h2, h3 { line-height: 1.15; }
+    .tracks {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+      gap: 1.25rem;
+    }
+    .topic {
+      margin-bottom: 1rem;
+      padding: 1.25rem;
+      border: 1px solid #d8dfd8;
+      border-radius: 0.75rem;
+      background: #fff;
+    }
+    .topic h3 { margin: 0; }
+    .meta { color: #46594f; }
+    a { color: #205b48; }
+    .status { text-transform: capitalize; }
+    .status[data-status="completed"] { color: #205b48; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    button {
+      padding: 0.45rem 0.75rem;
+      border: 1px solid #205b48;
+      border-radius: 0.4rem;
+      background: #fff;
+      color: #205b48;
+      font: inherit;
+      cursor: pointer;
+    }
+    button[value="completed"] {
+      background: #205b48;
+      color: #fff;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    .error { color: #a12d25; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Pathwise</h1>
+    <div class="tracks">
+      {% for track, topics in topics_by_track.items() %}
+      <section>
+        <h2>{{ track }}</h2>
+        {% for topic in topics %}
+        {% set status = status_by_topic.get(topic.topic_id, "not_started") %}
+        <article class="topic" id="{{ topic.topic_id }}">
+          <h3>{{ topic.title }}</h3>
+          <p class="meta">{{ topic.duration_minutes }} min · {{ topic.difficulty }}</p>
+          <p>{{ topic.exercise }}</p>
+          <p><a href="{{ topic.resource_url }}">Study resource</a></p>
+          <form class="progress-form"
+                data-url="{{ request.url_for('update_progress', topic_id=topic.topic_id).path }}">
+            <p>Progress <output class="status" data-status="{{ status }}">{{ status | replace('_', ' ') }}</output></p>
+            <div class="actions">
+              <button type="submit" value="in_progress">Mark in progress</button>
+              <button type="submit" value="completed">Mark complete</button>
+            </div>
+            <div class="error" role="alert"></div>
+          </form>
+        </article>
+        {% endfor %}
+      </section>
+      {% endfor %}
+    </div>
+  </main>
+  <script>
+    for (const form of document.querySelectorAll(".progress-form")) {
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const status = form.querySelector("output");
+        const error = form.querySelector(".error");
+        const buttons = form.querySelectorAll("button");
+        error.textContent = "";
+        for (const button of buttons) button.disabled = true;
+
+        try {
+          const response = await fetch(form.dataset.url, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: event.submitter.value }),
+          });
+          if (!response.ok) throw new Error("Progress update failed");
+          const progress = await response.json();
+          status.dataset.status = progress.status;
+          status.textContent = progress.status.replaceAll("_", " ");
+        } catch {
+          error.textContent = "Couldn’t save progress. Try again.";
+        } finally {
+          for (const button of buttons) button.disabled = false;
+        }
+      });
+    }
+  </script>
+</body>
+</html><!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pathwise</title>
+  <style>
+    body {
+      margin: 0;
+      background: #f5f5f0;
+      color: #1b2924;
+      font: 1rem/1.5 Inter, system-ui, sans-serif;
+    }
+    main {
+      width: min(72rem, calc(100% - 2rem));
+      margin: 2rem auto;
+    }
+    h1 { font-size: 2.75rem; }
+    h1, h2, h3 { line-height: 1.15; }
+    .tracks {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+      gap: 1.25rem;
+    }
+    .topic {
+      margin-bottom: 1rem;
+      padding: 1.25rem;
+      border: 1px solid #d8dfd8;
+      border-radius: 0.75rem;
+      background: #fff;
+    }
+    .topic h3 { margin: 0; }
+    .meta { color: #46594f; }
+    a { color: #205b48; }
+    .status { text-transform: capitalize; }
+    .status[data-status="completed"] { color: #205b48; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    button {
+      padding: 0.45rem 0.75rem;
+      border: 1px solid #205b48;
+      border-radius: 0.4rem;
+      background: #fff;
+      color: #205b48;
+      font: inherit;
+      cursor: pointer;
+    }
+    button[value="completed"] {
+      background: #205b48;
+      color: #fff;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    .error { color: #a12d25; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Pathwise</h1>
+    <div class="tracks">
+      {% for track, topics in topics_by_track.items() %}
+      <section>
+        <h2>{{ track }}</h2>
+        {% for topic in topics %}
+        {% set status = status_by_topic.get(topic.topic_id, "not_started") %}
+        <article class="topic" id="{{ topic.topic_id }}">
+          <h3>{{ topic.title }}</h3>
+          <p class="meta">{{ topic.duration_minutes }} min · {{ topic.difficulty }}</p>
+          <p>{{ topic.exercise }}</p>
+          <p><a href="{{ topic.resource_url }}">Study resource</a></p>
+          <form class="progress-form"
+                data-url="{{ request.url_for('update_progress', topic_id=topic.topic_id).path }}">
+            <p>Progress <output class="status" data-status="{{ status }}">{{ status | replace('_', ' ') }}</output></p>
+            <div class="actions">
+              <button type="submit" value="in_progress">Mark in progress</button>
+              <button type="submit" value="completed">Mark complete</button>
+            </div>
+            <div class="error" role="alert"></div>
+          </form>
+        </article>
+        {% endfor %}
+      </section>
+      {% endfor %}
+    </div>
+  </main>
+  <script>
+    for (const form of document.querySelectorAll(".progress-form")) {
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const status = form.querySelector("output");
+        const error = form.querySelector(".error");
+        const buttons = form.querySelectorAll("button");
+        error.textContent = "";
+        for (const button of buttons) button.disabled = true;
+
+        try {
+          const response = await fetch(form.dataset.url, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: event.submitter.value }),
+          });
+          if (!response.ok) throw new Error("Progress update failed");
+          const progress = await response.json();
+          status.dataset.status = progress.status;
+          status.textContent = progress.status.replaceAll("_", " ");
+        } catch {
+          error.textContent = "Couldn’t save progress. Try again.";
+        } finally {
+          for (const button of buttons) button.disabled = false;
+        }
+      });
+    }
+  </script>
+</body>
+</html>

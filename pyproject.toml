@@ -24,5 +24,8 @@ dev = [
 [tool.setuptools.packages.find]
 include = ["pathwise*"]
 
+[tool.setuptools.package-data]
+pathwise = ["templates/*.html"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
