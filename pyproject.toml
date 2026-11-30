@@ -12,6 +12,7 @@ dependencies = [
     "sqlmodel",
     "jinja2",
     "icalendar>=7.3,<8",
+    "python-multipart",
 ]
 
 [project.optional-dependencies]
