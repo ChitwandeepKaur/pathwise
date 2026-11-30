@@ -11,6 +11,7 @@ dependencies = [
     "uvicorn",
     "sqlmodel",
     "jinja2",
+    "icalendar>=7.3,<8",
 ]
 
 [project.optional-dependencies]
