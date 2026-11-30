@@ -1,11 +1,8 @@
-from typing import Annotated
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
-
-from fastapi import APIRouter, File, Form, HTTPException
-from pydantic import AwareDatetime, BaseModel
+from fastapi import APIRouter
+from pydantic import BaseModel
 
 from pathwise.availability import TimeInterval, free_intervals
-from pathwise.calendar_import import parse_busy_intervals
+from pathwise.dependencies import CalendarWindow
 
 
 router = APIRouter(tags=["availability"])
@@ -17,23 +14,8 @@ class AvailabilityRead(BaseModel):
 
 
 @router.post("/availability")
-def read_availability(
-    file: Annotated[bytes, File()],
-    start: Annotated[AwareDatetime, Form()],
-    end: Annotated[AwareDatetime, Form()],
-    calendar_timezone: Annotated[str, Form()],
-) -> AvailabilityRead:
-    try:
-        zone = ZoneInfo(calendar_timezone)
-    except (ZoneInfoNotFoundError, ValueError) as exc:
-        raise HTTPException(status_code=422, detail="Unknown calendar timezone") from exc
-
-    try:
-        window = TimeInterval(start, end)
-        busy = parse_busy_intervals(file, calendar_timezone=zone)
-    except (ValueError, OverflowError) as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-
+def read_availability(calendar: CalendarWindow) -> AvailabilityRead:
+    window, busy = calendar
     gaps = free_intervals(window, busy)
     return AvailabilityRead(
         free_intervals=gaps,
