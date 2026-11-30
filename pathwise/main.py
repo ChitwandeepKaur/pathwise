@@ -21,6 +21,7 @@ def create_app(database_url: str = "sqlite:///pathwise.db") -> FastAPI:
 
     application = FastAPI(title="Pathwise", lifespan=lifespan)
     application.include_router(progress_router)
+    application.include_router(recommendation_router)
     application.include_router(availability_router)
 
     @application.get("/health")
